@@ -1,9 +1,28 @@
-import React from 'react';
+import React, { useEffect, useRef } from 'react';
+import Lenis from 'lenis';
 import Card from './Card';
 
+// Deep link: /about#testimonial (used by the company profile PDF) lands on the video.
+// Runs after the route's scroll-to-top and page transition, hence the delay.
+const ANCHOR = 'testimonial';
+
 const TestimonialVideo: React.FC = () => {
+    const ref = useRef<HTMLDivElement>(null);
+
+    useEffect(() => {
+        if (window.location.hash !== '#' + ANCHOR) return;
+        const t = window.setTimeout(() => {
+            const el = ref.current;
+            if (!el) return;
+            const lenis = (window as unknown as { __lenis?: Lenis }).__lenis;
+            if (lenis) lenis.scrollTo(el, { offset: -40 });
+            else el.scrollIntoView({ behavior: 'smooth', block: 'start' });
+        }, 700);
+        return () => window.clearTimeout(t);
+    }, []);
+
     return (
-        <div className="py-24 px-6 relative overflow-hidden">
+        <div id={ANCHOR} ref={ref} className="py-24 px-6 relative overflow-hidden scroll-mt-10">
             <div className="max-w-5xl mx-auto">
                 <div className="text-center mb-16 space-y-4">
                     <span className="text-accent font-mono text-sm uppercase tracking-[0.3em] block reveal opacity-100 translate-y-0 transition-all duration-700">Testimonial</span>
